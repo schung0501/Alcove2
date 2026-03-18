@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Alcôve — Pitch</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Caveat:wght@400;500;600&family=DM+Sans:wght@200;300;400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1E1C18;
+  --paper:#F7F2E8;
+  --warm:#EDE3D4;
+  --brass:#B5924C;
+  --brass-lt:#D4AE6E;
+  --sage:#8FAB8E;
+  --blush:#E8D5C4;
+  --dust:#C4BAA8;
+  --stone:#8A8278;
+  --fd:'Cormorant Garamond',serif;
+  --fh:'Caveat',cursive;
+  --fb:'DM Sans',sans-serif;
+}
+
+html,body{
+height:100%;
+background:var(–ink);
+font-family:var(–fb);
+font-weight:300;
+overflow:hidden;
+}
+
+/* ── SLIDE CONTAINER ── */
+.deck{
+width:100vw;height:100vh;
+position:relative;
+overflow:hidden;
+}
+
+.slide{
+position:absolute;inset:0;
+display:flex;flex-direction:column;
+align-items:center;justify-content:center;
+padding:60px 72px;
+opacity:0;
+transform:translateY(32px);
+transition:opacity 0.6s cubic-bezier(0.16,1,0.3,1),
+transform 0.6s cubic-bezier(0.16,1,0.3,1);
+pointer-events:none;
+overflow:hidden;
+}
+.slide.active{
+opacity:1;transform:translateY(0);pointer-events:all;
+}
+.slide.out{
+opacity:0;transform:translateY(-28px);
+}
+
+/* ── NAV ── */
+.nav{
+position:fixed;bottom:32px;left:50%;transform:translateX(-50%);
+display:flex;align-items:center;gap:20px;
+z-index:200;
+background:rgba(30,28,24,0.85);
+backdrop-filter:blur(8px);
+padding:10px 20px;border-radius:40px;
+border:1px solid rgba(181,146,76,0.2);
+}
+.nav-btn{
+width:36px;height:36px;border-radius:50%;
+border:1px solid rgba(181,146,76,0.3);
+background:transparent;
+color:var(–brass-lt);
+font-size:16px;cursor:pointer;
+display:flex;align-items:center;justify-content:center;
+transition:all 0.2s;font-family:var(–fb);
+}
+.nav-btn:hover{background:var(–brass);color:var(–ink);border-color:var(–brass)}
+.nav-btn:disabled{opacity:0.2;cursor:default}
+.slide-counter{
+font-family:var(–fh);font-size:16px;
+color:var(–stone);min-width:52px;text-align:center;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{
+width:5px;height:5px;border-radius:50%;
+background:rgba(181,146,76,0.25);
+transition:all 0.3s;cursor:pointer;
+}
+.dot.active{background:var(–brass);width:18px;border-radius:3px}
+
+/* ── SLIDE BACKGROUNDS ── */
+.bg-ink{background:var(–ink)}
+.bg-paper{background:var(–paper)}
+.bg-warm{background:var(–warm)}
+.bg-dark2{background:#141210}
+.bg-sage{background:rgba(143,171,142,0.15);background-color:#1a1f1a}
+
+/* lined paper overlay */
+.lined::after{
+content:’’;position:absolute;inset:0;pointer-events:none;
+background-image:repeating-linear-gradient(
+to bottom,transparent,transparent 31px,
+rgba(160,140,110,0.06) 31px,
+rgba(160,140,110,0.06) 32px
+);
+}
+
+/* grain overlay */
+.grain::before{
+content:’’;position:absolute;inset:0;pointer-events:none;
+background-image:url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘300’ height=‘300’%3E%3Cfilter id=‘n’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.75’ numOctaves=‘4’/%3E%3C/filter%3E%3Crect width=‘300’ height=‘300’ filter=‘url(%23n)’ opacity=‘0.04’/%3E%3C/svg%3E”);
+}
+
+/* glow */
+.glow{
+position:absolute;
+border-radius:50%;
+background:radial-gradient(circle,rgba(181,146,76,0.08) 0%,transparent 70%);
+pointer-events:none;
+}
+
+/* ── SLIDE-SPECIFIC ELEMENTS ── */
+
+/* slide number badge */
+.s-num{
+position:absolute;top:28px;right:36px;
+font-family:var(–fh);font-size:13px;color:rgba(181,146,76,0.4);
+}
+
+/* label */
+.s-label{
+font-family:var(–fh);font-size:15px;
+letter-spacing:0.05em;
+margin-bottom:16px;
+display:inline-block;
+}
+.s-label-brass{color:var(–brass-lt)}
+.s-label-stone{color:var(–stone)}
+.s-label-ink{color:var(–stone)}
+
+/* headline sizes */
+.h-xl{
+font-family:var(–fd);font-weight:300;
+font-size:clamp(52px,8vw,100px);
+line-height:1;letter-spacing:0.04em;
+}
+.h-lg{
+font-family:var(–fd);font-weight:300;
+font-size:clamp(36px,5.5vw,64px);
+line-height:1.1;letter-spacing:0.02em;
+}
+.h-md{
+font-family:var(–fd);font-weight:300;
+font-size:clamp(24px,3.5vw,40px);
+line-height:1.2;letter-spacing:0.02em;
+}
+.h-sm{
+font-family:var(–fd);font-weight:400;
+font-size:clamp(16px,2vw,22px);
+letter-spacing:0.04em;
+}
+
+.light{color:var(–paper)}
+.brass{color:var(–brass-lt)}
+.ink-c{color:var(–ink)}
+.stone-c{color:var(–stone)}
+.italic em,.em{font-style:italic;color:var(–brass-lt)}
+
+/* rule */
+.rule-h{width:40px;height:1px;background:var(–brass);margin:20px 0}
+.rule-h.center{margin:20px auto}
+.rule-v{width:1px;height:48px;background:var(–brass);margin:0 auto}
+
+/* body copy */
+.body{
+font-family:var(–fb);font-weight:300;
+font-size:clamp(13px,1.4vw,16px);
+line-height:1.85;
+}
+.body-light{color:rgba(247,242,232,0.7)}
+.body-ink{color:rgba(30,28,24,0.75)}
+
+/* hand note */
+.hnote{
+font-family:var(–fh);
+font-size:clamp(14px,1.8vw,20px);
+}
+
+/* tag chip */
+.chip{
+display:inline-block;
+border:1px solid rgba(181,146,76,0.3);
+padding:5px 14px;border-radius:20px;
+font-family:var(–fh);font-size:14px;
+color:var(–brass-lt);margin:4px;
+}
+.chip-sage{border-color:rgba(143,171,142,0.4);color:var(–sage)}
+
+/* card */
+.card{
+background:rgba(255,255,255,0.04);
+border:1px solid rgba(181,146,76,0.15);
+border-radius:4px;padding:24px 22px;
+}
+.card-paper{
+background:var(–paper);
+border:none;border-radius:3px;
+padding:24px 22px;
+box-shadow:0 2px 12px rgba(0,0,0,0.06);
+}
+.card-paper:nth-child(odd){transform:rotate(-0.4deg)}
+.card-paper:nth-child(even){transform:rotate(0.4deg)}
+
+/* grid helpers */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.g-auto{display:grid;grid-template-columns:1fr 2fr;gap:48px;align-items:center}
+
+/* sticky note */
+.sticky{
+background:#FBF3CF;
+padding:20px 22px;
+transform:rotate(-1deg);
+box-shadow:2px 3px 14px rgba(0,0,0,0.12);
+position:relative;max-width:340px;
+}
+.sticky::before{
+content:’’;
+position:absolute;top:0;left:50%;transform:translateX(-50%);
+width:36px;height:5px;
+background:rgba(212,174,110,0.4);border-radius:0 0 3px 3px;
+}
+.sticky p{font-family:var(–fh);font-size:18px;color:var(–ink);line-height:1.5}
+
+/* instagram mini */
+.ig-mini{
+background:white;border-radius:6px;
+overflow:hidden;
+box-shadow:0 4px 20px rgba(0,0,0,0.15);
+}
+.ig-mini-header{
+display:flex;align-items:center;gap:6px;
+padding:8px 10px;border-bottom:1px solid #f0f0f0;
+}
+.ig-mini-av{
+width:22px;height:22px;border-radius:50%;
+background:linear-gradient(135deg,var(–brass),var(–blush));
+flex-shrink:0;
+}
+.ig-mini-handle{font-size:10px;color:#111;font-weight:400}
+.ig-mini-img{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:16px;flex-direction:column;gap:6px}
+.ig-mini-cap{padding:6px 10px 10px;font-size:9px;color:#444;line-height:1.5}
+.ig-mini-cap strong{font-weight:500}
+
+/* tape */
+.tape-strip{
+display:inline-block;
+background:rgba(212,174,110,0.2);
+padding:3px 16px;
+font-family:var(–fh);font-size:13px;
+color:var(–brass);
+transform:rotate(-1deg);
+margin-bottom:10px;
+}
+
+/* via pill */
+.via-pill{
+display:inline-flex;align-items:center;gap:8px;
+background:rgba(181,146,76,0.1);
+border:1px solid rgba(181,146,76,0.2);
+border-radius:4px;padding:10px 16px;
+margin:6px;
+}
+.vp-name{font-family:var(–fh);font-size:17px;color:var(–brass-lt)}
+.vp-body{font-family:var(–fb);font-size:11px;font-weight:300;color:var(–stone)}
+
+/* centered layout helper */
+.center{text-align:center}
+.max600{max-width:600px;margin:0 auto}
+.max800{max-width:800px;margin:0 auto}
+
+/* slide 1 */
+.s1-bg{
+position:absolute;inset:0;
+background:radial-gradient(ellipse 70% 70% at 50% 55%,rgba(181,146,76,0.06) 0%,transparent 70%);
+}
+.s1-rule-top{position:absolute;top:0;left:50%;transform:translateX(-50%);width:1px;height:72px;background:linear-gradient(to bottom,transparent,rgba(181,146,76,0.4))}
+.s1-rule-bot{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:1px;height:72px;background:linear-gradient(to top,transparent,rgba(181,146,76,0.4))}
+
+/* animated entrance for slide 1 */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .anim-1{animation:fadeUp 0.8s 0.1s both}
+.slide.active .anim-2{animation:fadeUp 0.8s 0.3s both}
+.slide.active .anim-3{animation:fadeUp 0.8s 0.5s both}
+.slide.active .anim-4{animation:fadeUp 0.8s 0.7s both}
+.slide.active .anim-5{animation:fadeUp 0.8s 0.9s both}
+
+/* keyboard hint */
+.kbd-hint{
+position:fixed;top:28px;right:36px;
+font-family:var(–fh);font-size:13px;color:rgba(138,130,120,0.5);
+pointer-events:none;
+}
+</style>
+
+</head>
+<body>
+
+<div class="kbd-hint">← → or click arrows</div>
+
+<div class="deck" id="deck">
+
+<!-- ══════════ SLIDE 1 — COVER ══════════ -->
+
+<div class="slide bg-ink grain active" id="s0">
+  <div class="s1-bg"></div>
+  <div class="s1-rule-top"></div>
+  <div class="s1-rule-bot"></div>
+  <div class="center">
+    <div class="s-label s-label-brass anim-1">a branding campaign by stacey chung 🎻</div>
+    <div class="h-xl light anim-2" style="letter-spacing:0.08em">Alc<em style="color:var(--brass-lt);font-style:normal">ô</em>ve</div>
+    <div class="hnote stone-c anim-3" style="margin-top:10px;font-size:22px">the still hour</div>
+    <div class="rule-v anim-4" style="margin:28px auto"></div>
+    <div class="body body-light anim-5 max600" style="font-size:14px;letter-spacing:0.05em;text-transform:uppercase;font-size:11px">
+      A curated salon concert series · New York · Juilliard
+    </div>
+  </div>
+  <div class="s-num">01 / 10</div>
+</div>
+
+<!-- ══════════ SLIDE 2 — THE PROBLEM ══════════ -->
+
+<div class="slide bg-dark2 grain" id="s1">
+  <div class="glow" style="width:500px;height:500px;top:-100px;right:-100px"></div>
+  <div class="max800 center">
+    <div class="s-label s-label-stone anim-1">the problem 🌍</div>
+    <div class="h-lg light anim-2" style="max-width:680px;margin:0 auto">
+      "The loss of attention to inner life, imagination, and meaning has contributed to a more
+      <em style="color:var(--brass-lt);font-style:italic"> pessimistic cultural mood."</em>
+    </div>
+    <div class="rule-h center anim-3"></div>
+    <div class="body body-light anim-4 max600" style="font-size:14px;line-height:1.9">
+      In a world measured by productivity and efficiency, art gets dismissed as impractical. Classical music is seen as boring, elite, or irrelevant. The conversation about why music matters has stayed locked in academic spaces for too long.
+    </div>
+    <div class="anim-5" style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <div class="chip">concert halls feel distant</div>
+      <div class="chip">classical music feels elite</div>
+      <div class="chip">inner life is undervalued</div>
+    </div>
+  </div>
+  <div class="s-num">02 / 10</div>
+</div>
+
+<!-- ══════════ SLIDE 3 — THE INSIGHT ══════════ -->
+
+<div class="slide bg-ink grain" id="s2">
+  <div class="g-auto max800" style="width:100%;max-width:820px">
+    <div>
+      <div class="s-label s-label-brass anim-1">the insight ✦</div>
+      <div class="h-md light anim-2" style="line-height:1.3">
+        Music doesn't need <em style="color:var(--brass-lt);font-style:italic">more explanation.</em><br/>
+        It needs a better <em style="color:var(--brass-lt);font-style:italic">room.</em>
+      </div>
+      <div class="rule-h anim-3"></div>
+      <div class="body body-light anim-4" style="font-size:13px;line-height:1.9">
+        Centuries of essays about why art matters haven't closed the gap. But a room with thirty people, one performer, and the right feeling? That changes something. Not through argument — through experience.
+      </div>
+    </div>
+    <div class="anim-5">
+      <div class="sticky" style="transform:rotate(1.5deg);margin:0 auto">
+        <p>"people don't come for the music alone — they come for the feeling of being let into something." 🕯</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-num">03 / 10</div>
+</div>
+
+<!-- ══════════ SLIDE 4 — INTRODUCING ALCÔVE ══════════ -->
+
+<div class="slide bg-paper lined" id="s3">
+  <div class="center max800" style="width:100%">
+    <div class="tape-strip anim-1">introducing</div>
+    <div class="h-xl ink-c anim-2" style="letter-spacing:0.07em">
+      Alc<em style="color:var(--brass);font-style:normal">ô</em>ve
+    </div>
+    <div class="hnote anim-3" style="color:var(--stone);font-size:22px;margin-top:8px">the still hour</div>
+    <div class="rule-h center anim-4"></div>
+    <div class="g3 anim-5" style="max-width:720px;margin:0 auto;text-align:left">
+      <div class="card-paper">
+        <div class="hnote" style="color:var(--brass);font-size:18px;margin-bottom:8px">30 guests</div>
+        <div class="body body-ink" style="font-size:12px">always. because after that, it stops feeling like a room.</div>
+      </div>
+      <div class="card-paper">
+        <div class="hnote" style="color:var(--brass);font-size:18px;margin-bottom:8px">one artist</div>
+        <div class="body body-ink" style="font-size:12px">rotating — Juilliard students, emerging NYC performers, and Stacey herself.</div>
+      </div>
+      <div class="card-paper">
+        <div class="hnote" style="color:var(--brass);font-size:18px;margin-bottom:8px">one still hour</div>
+        <div class="body body-ink" style="font-size:12px">an intimate space: a borrowed loft, a gallery, a living room. curated with care.</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-num" style="color:var(--stone)">04 / 10</div>
+</div>
+
+<!-- ══════════ SLIDE 5 — THE EXPERIENCE ══════════ -->
+
+<div class="slide bg-ink grain" id="s4">
+  <div class="max800" style="width:100%">
+    <div class="s-label s-label-brass anim-1 center">what makes it healing 🌿</div>
+    <div class="h-md light center anim-2" style="margin-bottom:28px">Every element is <em style="font-style:italic;color:var(--brass-lt)">designed to connect.</em></div>
+    <div class="g2 anim-3">
+      <div class="card">
+        <div class="hnote brass" style="font-size:18px;margin-bottom:8px">💌 the personal note</div>
+        <div class="body body-light" style="font-size:12px">A card from the performer before the evening — not program notes, a real reason. "I played this the week my grandmother died." One sentence changes how you listen.</div>
+      </div>
+      <div class="card">
+        <div class="hnote brass" style="font-size:18px;margin-bottom:8px">🌬 pause & breathe</div>
+        <div class="body body-light" style="font-size:12px">30 seconds of collective silence before the first note. Just "let's arrive." Resets the nervous system. Signals: this room moves differently.</div>
+      </div>
+      <div class="card">
+        <div class="hnote brass" style="font-size:18px;margin-bottom:8px">🃏 one question</div>
+        <div class="body body-light" style="font-size:12px">Guests write one anonymous question. The artist answers one before the final piece. Real connection, in real time.</div>
+      </div>
+      <div class="card">
+        <div class="hnote brass" style="font-size:18px;margin-bottom:8px">☕ the after-space</div>
+        <div class="body body-light" style="font-size:12px">The room stays open for 30 minutes after. Soft light, tea, no obligation to talk. Just space to stay with what you felt.</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-num">05 / 10</div>
+</div>
+
+<!-- ══════════ SLIDE 6 — BRAND IDENTITY ══════════ -->
+
+<div class="slide bg-warm lined" id="s5">
+  <div class="max800" style="width:100%">
+    <div class="s-label s-label-ink anim-1">brand identity 🎨</div>
+    <div class="g-auto" style="gap:40px">
+      <div>
+        <div class="h-md ink-c anim-2" style="margin-bottom:16px">
+          The <em style="font-style:italic;color:var(--brass)">Sage</em> meets<br/>
+          The <em style="font-style:italic;color:var(--brass)">Lover</em>
+        </div>
+        <div class="body body-ink anim-3" style="font-size:13px;margin-bottom:20px">Wisdom + warmth. Not a gatekeeper of taste — a generous guide who says: this beauty is for you too. Think Aesop, not Carnegie Hall.</div>
+        <div class="anim-4" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+          <div style="width:28px;height:28px;border-radius:50%;background:#1E1C18;border:1px solid rgba(255,255,255,0.1)"></div>
+          <div style="width:28px;height:28px;border-radius:50%;background:#B5924C"></div>
+          <div style="width:28px;height:28px;border-radius:50%;background:#F7F2E8;border:1px solid #DDD8CC"></div>
+          <div style="width:28px;height:28px;border-radius:50%;background:#EDE3D4"></div>
+          <div style="width:28px;height:28px;border-radius:50%;background:#E8D5C4"></div>
+          <div style="width:28px;height:28px;border-radius:50%;background:#8FAB8E"></div>
+        </div>
+        <div class="anim-4" style="font-family:var(--fd);font-size:28px;color:var(--ink);font-weight:300">
+          Cormorant <em style="font-style:italic;color:var(--brass)">Italic</em>
+        </div>
+        <div class="anim-4" style="font-family:var(--fh);font-size:20px;color:var(--stone);margin-top:4px">+ Caveat for the human moments</div>
+      </div>
+      <div class="anim-5">
+        <div style="background:var(--ink);padding:36px 28px;border-radius:4px;text-align:center">
+          <div style="font-family:var(--fh);font-size:12px;color:var(--brass-lt);letter-spacing:0.3em;margin-bottom:18px">YOU ARE WARMLY INVITED</div>
+          <div style="font-family:var(--fd);font-weight:300;font-size:40px;color:var(--paper);letter-spacing:0.08em">Alcôve</div>
+          <div style="width:24px;height:1px;background:var(--brass);margin:16px auto"></div>
+          <div style="font-family:var(--fd);font-style:italic;font-size:13px;color:var(--stone);line-height:1.6">Thirty guests. One artist.<br/>A room that holds you gently.</div>
+          <div style="font-family:var(--fh);font-size:14px;color:var(--stone);margin-top:14px">June 14 · 7pm · $15–40 ✦</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-num" style="color:var(--stone)">06 / 10</div>
+</div>
+
+<!-- ══════════ SLIDE 7 — SOCIAL MEDIA ══════════ -->
+
+<div class="slide bg-ink grain" id="s6">
+  <div class="max800" style="width:100%">
+    <div class="s-label s-label-brass anim-1">social media campaign 📱</div>
+    <div class="h-sm light anim-2" style="margin-bottom:24px;font-family:var(--fh);font-size:20px">6-post Instagram storyboard @alcoveseries</div>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px" class="anim-3">
+
+```
+  <div class="ig-mini">
+    <div class="ig-mini-header"><div class="ig-mini-av"></div><div class="ig-mini-handle">alcoveseries</div></div>
+    <div class="ig-mini-img" style="background:#1E1C18;flex-direction:column">
+      <div style="font-family:var(--fd);font-size:20px;color:var(--paper);letter-spacing:0.08em">Alcôve</div>
+      <div style="width:12px;height:1px;background:var(--brass);margin:4px auto"></div>
+      <div style="font-family:var(--fh);font-size:10px;color:var(--stone)">the still hour 🕯</div>
+    </div>
+    <div class="ig-mini-cap"><strong>alcoveseries</strong> something is coming 🤍</div>
+  </div>
+
+  <div class="ig-mini">
+    <div class="ig-mini-header"><div class="ig-mini-av"></div><div class="ig-mini-handle">alcoveseries</div></div>
+    <div class="ig-mini-img" style="background:var(--paper)">
+      <div style="font-family:var(--fd);font-style:italic;font-size:10px;color:var(--stone);text-align:center;line-height:1.5">"the evenings I carry with me were always the small ones"</div>
+    </div>
+    <div class="ig-mini-cap"><strong>alcoveseries</strong> why i made this 🌿</div>
+  </div>
+
+  <div class="ig-mini">
+    <div class="ig-mini-header"><div class="ig-mini-av"></div><div class="ig-mini-handle">alcoveseries</div></div>
+    <div class="ig-mini-img" style="background:#1E1C18;flex-direction:column;gap:4px">
+      <div style="font-family:var(--fh);font-size:10px;color:var(--brass-lt)">our first evening</div>
+      <div style="font-family:var(--fd);font-size:14px;color:var(--paper)">June 14</div>
+      <div style="font-family:var(--fh);font-size:9px;color:var(--stone)">30 seats · 7pm</div>
+    </div>
+    <div class="ig-mini-cap"><strong>alcoveseries</strong> you belong here 🤍</div>
+  </div>
+
+  <div class="ig-mini">
+    <div class="ig-mini-header"><div class="ig-mini-av"></div><div class="ig-mini-handle">alcoveseries</div></div>
+    <div class="ig-mini-img" style="background:#141210;align-items:flex-start;padding:12px">
+      <div style="font-family:var(--fh);font-size:9px;color:var(--brass-lt);margin-bottom:6px">a note from stacey ✍</div>
+      <div style="font-family:var(--fd);font-style:italic;font-size:9px;color:var(--blush);line-height:1.5">"I'm a string player at Juilliard. The music I remember most happened in living rooms."</div>
+      <div style="font-family:var(--fh);font-size:12px;color:var(--brass-lt);margin-top:8px">— S.C. 🎻</div>
+    </div>
+    <div class="ig-mini-cap"><strong>alcoveseries</strong> built from a real feeling 🕯</div>
+  </div>
+
+  <div class="ig-mini">
+    <div class="ig-mini-header"><div class="ig-mini-av"></div><div class="ig-mini-handle">alcoveseries</div></div>
+    <div class="ig-mini-img" style="background:rgba(143,171,142,0.2);flex-direction:column;gap:4px">
+      <div style="font-family:var(--fd);font-weight:300;font-size:14px;color:var(--ink);text-align:center;line-height:1.2">not a concert.<br/><em style="color:var(--brass)">a gathering.</em></div>
+      <div style="font-family:var(--fh);font-size:9px;color:var(--stone)">no music knowledge needed 🌿</div>
+    </div>
+    <div class="ig-mini-cap"><strong>alcoveseries</strong> just come as you are</div>
+  </div>
+
+  <div class="ig-mini">
+    <div class="ig-mini-header"><div class="ig-mini-av"></div><div class="ig-mini-handle">alcoveseries</div></div>
+    <div class="ig-mini-img" style="background:#1E1C18;flex-direction:column;gap:4px">
+      <div style="font-family:var(--fd);font-size:32px;font-weight:300;color:rgba(181,146,76,0.2);line-height:1">30</div>
+      <div style="font-family:var(--fh);font-size:11px;color:var(--paper)">seats. always.</div>
+      <div style="font-family:var(--fd);font-style:italic;font-size:9px;color:var(--stone)">because intimacy has a number</div>
+    </div>
+    <div class="ig-mini-cap"><strong>alcoveseries</strong> we have enough halls 🖤</div>
+  </div>
+
+</div>
+<div class="body body-light anim-4" style="font-size:11px;margin-top:16px;text-align:center;opacity:0.6">post 4 (stacey's note) is the most important — founder voice builds real trust</div>
+```
+
+  </div>
+  <div class="s-num">07 / 10</div>
+</div>
+
+<!-- ══════════ SLIDE 8 — WHO & COMMUNITY ══════════ -->
+
+<div class="slide bg-paper lined" id="s7">
+  <div class="max800" style="width:100%">
+    <div class="s-label s-label-ink anim-1">who it's for 🌍</div>
+    <div class="g3 anim-2" style="margin-bottom:0">
+      <div>
+        <div class="hnote" style="color:var(--brass);font-size:20px;margin-bottom:10px">musicians 🎻</div>
+        <div class="body body-ink" style="font-size:12.5px;line-height:1.85">Juilliard students and emerging performers who get to choose their own program, on their own terms. Not evaluated. Just heard.</div>
+      </div>
+      <div>
+        <div class="hnote" style="color:var(--brass);font-size:20px;margin-bottom:10px">curious humans 🌿</div>
+        <div class="body body-ink" style="font-size:12.5px;line-height:1.85">Friends from your international school. Creative people. Anyone who wants to feel something. No prior knowledge. No dress code. No barriers.</div>
+      </div>
+      <div>
+        <div class="hnote" style="color:var(--brass);font-size:20px;margin-bottom:10px">the community 🏘</div>
+        <div class="body body-ink" style="font-size:12.5px;line-height:1.85">At least one free evening per season in partnership with community orgs, schools, or shelters. Music access is not a privilege. Alcôve proves that.</div>
+      </div>
+    </div>
+    <div class="rule-h center anim-3" style="margin:28px auto"></div>
+    <div class="center anim-4">
+      <div class="hnote" style="font-size:22px;color:var(--ink)">The only requirement?</div>
+      <div class="h-md ink-c" style="font-size:clamp(22px,3vw,36px);margin-top:6px">Wanting to <em style="font-style:italic;color:var(--brass)">feel something.</em></div>
+    </div>
+  </div>
+  <div class="s-num" style="color:var(--stone)">08 / 10</div>
+</div>
+
+<!-- ══════════ SLIDE 9 — VIA + WHY STACEY ══════════ -->
+
+<div class="slide bg-ink grain" id="s8">
+  <div class="max800" style="width:100%">
+    <div class="s-label s-label-brass anim-1">why stacey is built for this 🎯</div>
+    <div class="body body-light anim-2" style="font-size:13px;margin-bottom:20px;text-align:center">her VIA character strengths are alcôve's architecture</div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center" class="anim-3">
+      <div class="via-pill"><span class="vp-name">appreciation of beauty ✦</span><span class="vp-body">curation is your natural language</span></div>
+      <div class="via-pill"><span class="vp-name">kindness + love 🤍</span><span class="vp-body">"you belong here" — because you mean it</span></div>
+      <div class="via-pill"><span class="vp-name">social intelligence 🧭</span><span class="vp-body">you read the room. literally.</span></div>
+      <div class="via-pill"><span class="vp-name">honesty 🌿</span><span class="vp-body">built from a real feeling — guests feel that</span></div>
+      <div class="via-pill"><span class="vp-name">fairness ⚖</span><span class="vp-body">sliding scale, community nights</span></div>
+      <div class="via-pill"><span class="vp-name">hope + spirituality 🌱</span><span class="vp-body">you believe this matters. that's contagious.</span></div>
+    </div>
+    <div class="rule-h center anim-4" style="margin:24px auto"></div>
+    <div class="center anim-5">
+      <div class="body body-light" style="font-size:13px;font-style:italic;max-width:540px;margin:0 auto;line-height:1.8;font-family:var(--fd)">"Alcôve isn't your brand. It's your character, made visible."</div>
+    </div>
+  </div>
+  <div class="s-num">09 / 10</div>
+</div>
+
+<!-- ══════════ SLIDE 10 — CLOSE ══════════ -->
+
+<div class="slide bg-dark2 grain" id="s9">
+  <div class="glow" style="width:600px;height:600px;top:-50px;left:50%;transform:translateX(-50%)"></div>
+  <div class="center max600">
+    <div class="s-label s-label-stone anim-1">in closing 🕯</div>
+    <div class="h-lg light anim-2" style="line-height:1.2;margin-bottom:20px">
+      Education taught me to <em style="font-style:italic;color:var(--brass-lt)">recognise</em> what is missing.
+    </div>
+    <div class="h-md anim-3" style="color:var(--brass-lt);font-style:italic;font-family:var(--fd);font-weight:300;line-height:1.3">
+      Alcôve is my answer<br/>to what I found.
+    </div>
+    <div class="rule-v anim-4" style="margin:32px auto"></div>
+    <div class="anim-5">
+      <div style="font-family:var(--fd);font-weight:300;font-size:clamp(40px,7vw,72px);color:var(--paper);letter-spacing:0.08em">
+        Alc<em style="color:var(--brass-lt);font-style:normal">ô</em>ve
+      </div>
+      <div style="font-family:var(--fh);font-size:20px;color:var(--stone);margin-top:6px">the still hour · New York</div>
+    </div>
+  </div>
+  <div class="s-num">10 / 10</div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- NAV -->
+
+<div class="nav">
+  <button class="nav-btn" id="prev" onclick="go(-1)" disabled>←</button>
+  <div class="dots" id="dots"></div>
+  <div class="slide-counter" id="counter">1 / 10</div>
+  <button class="nav-btn" id="next" onclick="go(1)">→</button>
+</div>
+
+<script>
+const total = 10;
+let cur = 0;
+
+// build dots
+const dotsEl = document.getElementById('dots');
+for(let i=0;i<total;i++){
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  d.onclick = ()=>goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n){
+  const slides = document.querySelectorAll('.slide');
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('out');
+  setTimeout(()=>slides[cur].classList.remove('out'), 600);
+  cur = n;
+  slides[cur].classList.add('active');
+  document.getElementById('counter').textContent = (cur+1)+' / '+total;
+  document.getElementById('prev').disabled = cur===0;
+  document.getElementById('next').disabled = cur===total-1;
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===cur));
+}
+
+function go(dir){
+  const n = cur+dir;
+  if(n<0||n>=total)return;
+  goTo(n);
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);
+});
+
+// touch swipe
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>50)go(dx<0?1:-1);
+});
+</script>
+
+</body>
+</html>
